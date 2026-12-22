@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l/8Ar4dqa2vLklWHwoHXvcijsjrhOE/TKI6+kJO2aVk=' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<style id="s0">html{background:#F4F4F1;color:#5D6472}@media (prefers-color-scheme:dark){html{background:#0B0D11;color:#98A1B0}}#m{font:16px/1.5 system-ui,-apple-system,sans-serif;max-width:34ch;margin:38vh auto 0;padding:0 20px;text-align:center}</style>
+</head>
+<body><p id="m"></p>
+<noscript>Active JavaScript pour ouvrir cette page.</noscript>
+<script>
+(async()=>{
+  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k";
+  let k=(location.hash.match(/^#([1-9A-HJ-NP-Za-km-z]{22})$/)||[])[1],own=!!k;
+  if(!k)try{k=localStorage.getItem(K)}catch(e){}
+  if(!k)return say("Lien incomplet. Demande le lien entier à la personne qui te l'a envoyé.");
+  let key;
+  try{key=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)),"AES-GCM",false,["decrypt"])}
+  catch(e){return say("Ce navigateur ne peut pas ouvrir cette page. Essaie avec un navigateur à jour.")}
+  const get=async(n,c)=>{const r=await fetch(n,{cache:c});if(!r.ok)throw Error("net");return new Uint8Array(await r.arrayBuffer())};
+  const open=async b=>new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},key,b.subarray(12)));
+  const data=get("d.bin","no-store").then(open);data.catch(()=>{});
+  let raw,p;
+  try{raw=await get("p.bin","no-cache")}catch(e){return say("Connexion impossible. Vérifie ta connexion, puis recharge la page.")}
+  try{p=JSON.parse(await open(raw))}
+  catch(e){try{localStorage.removeItem(K)}catch(x){}return say("Ce lien n'est plus valable. Demande le nouveau lien à la personne qui te l'a envoyé.")}
+  try{localStorage.setItem(K,k)}catch(e){}
+  if(!own)history.replaceState(null,"","#"+k);
+  const f=window.fetch.bind(window);
+  window.fetch=(u,o)=>u==="data.json"?data.then(t=>new Response(t)):f(u,o);
+  document.title=p.t;
+  document.head.insertAdjacentHTML("beforeend",p.f);
+  if(p.i){document.querySelector('link[rel="icon"]').href=p.i;const a=document.createElement("link");a.rel="apple-touch-icon";a.href=p.i;document.head.append(a)}
+  const s=document.createElement("style");s.textContent=p.c;document.head.append(s);$("s0").remove();
+  document.body.innerHTML=p.b;
+  const j=document.createElement("script");j.src=URL.createObjectURL(new Blob([p.j],{type:"text/javascript;charset=utf-8"}));document.body.append(j);
+})();
+</script>
+</body>
+</html>
