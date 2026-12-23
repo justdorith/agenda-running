@@ -2,11 +2,20 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rzzDPf3vwUbflbztbw+vz7AzN3BVXiX5xA6BGkcTHMI=' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qHVhPqwJLV+BblkXlf4Bdp8KhJ9nZQhKZ3GmC2iouHA=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agenda</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agenda Running / Sports Paris">
+<meta property="og:description" content="Runs et événements sport gratuits à Paris et en Île-de-France">
+<meta property="og:image" content="https://justdorith.github.io/agenda-running/apercu.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agenda Running / Sports Paris">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <style id="s0">html{background:#F4F4F1;color:#5D6472}@media (prefers-color-scheme:dark){html{background:#0B0D11;color:#98A1B0}}#m{font:16px/1.5 system-ui,-apple-system,sans-serif;max-width:34ch;margin:38vh auto 0;padding:0 20px;text-align:center}</style>
 </head>
@@ -14,15 +23,19 @@
 <noscript>Active JavaScript pour ouvrir cette page.</noscript>
 <script>
 (async()=>{
-  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="px+BxaJUq67GVs1Swoj54rHTYqpSA5GOgHk3bI4R+egTSV5/weOqPwA7nWHXZAy0vsBInpJkhSH8JiU9P2wUlkMe";
+  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="px+BxaJUq67GVs1Swoj54rHTYqpSA5GOgHk3bI4R+egTSV5/weOqPwA7nWHXZAy0vsBInpJkhSH8JiU9P2wUlkMe",F="f.bin?1603dae3";
   const h=(location.hash.match(/^#([0-9A-Za-z]+)/)||[])[1]||"",c=/^[2-9a-hjkmnp-z]{12}$/i.test(h)?h.toLowerCase():"";
   let k=/^[1-9A-HJ-NP-Za-km-z]{22}$/.test(h)?h:"";
   if(!k)try{k=localStorage.getItem(K)}catch(e){}
   if(!k&&!c)return say("Lien incomplet. Demande le lien entier à la personne qui te l'a envoyé.");
   const S=window.crypto&&crypto.subtle,T=new TextEncoder();
   if(!S)return say("Ce navigateur ne peut pas ouvrir cette page. Essaie avec un navigateur à jour.");
+  let old=!window.DecompressionStream;try{new RegExp("(?<=a)b")}catch(e){old=true}
+  if(old)return say("Ton navigateur est trop ancien pour cette page. Mets-le à jour (sur iPhone : iOS 16.4 ou plus récent) ou ouvre le lien sur un autre appareil.");
   const get=async(n,c)=>{const r=await fetch(n,{cache:c});if(!r.ok)throw Error("net");return new Uint8Array(await r.arrayBuffer())};
-  const open=async(y,b)=>new TextDecoder().decode(await S.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},y,b.subarray(12)));
+  const dec=(y,b)=>S.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},y,b.subarray(12));
+  const text=async b=>{const u=new Uint8Array(b);return u[0]===31&&u[1]===139?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(u)};
+  const open=async(y,b)=>text(await dec(y,b));
   const unlock=async()=>{
     const z=Uint8Array.from(atob(Z),x=>x.charCodeAt(0)),m=await S.importKey("raw",T.encode(c),"PBKDF2",false,["deriveKey"]);
     return open(await S.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:z.subarray(0,16),iterations:600000},m,{name:"AES-GCM",length:256},false,["decrypt"]),z.subarray(16));
@@ -31,22 +44,23 @@
   const dl=get("d.bin","no-store"),pl=get("p.bin","no-cache");dl.catch(()=>{});pl.catch(()=>{});
   const slow=!k;
   if(slow){const w=setTimeout(say,700,"Ouverture…");try{k=await unlock()}catch(e){return bad()}finally{clearTimeout(w)}}
-  let raw,p,key;
-  const page=async()=>{key=await S.importKey("raw",await S.digest("SHA-256",T.encode(k)),"AES-GCM",false,["decrypt"]);p=JSON.parse(await open(key,raw))};
+  let raw,p,key,buf;
+  const page=async()=>{key=await S.importKey("raw",await S.digest("SHA-256",T.encode(k)),"AES-GCM",false,["decrypt"]);buf=await dec(key,raw)};
   try{raw=await pl}catch(e){return say("Connexion impossible. Vérifie ta connexion, puis recharge la page.")}
   try{await page()}
   catch(e){if(!c||slow)return bad();try{k=await unlock();await page()}catch(x){return bad()}}
+  try{p=JSON.parse(await text(buf))}catch(e){return say("La page n'a pas pu s'afficher. Recharge-la dans quelques minutes.")}
   const data=dl.then(b=>open(key,b));data.catch(()=>{});
   try{localStorage.setItem(K,k)}catch(e){}
   try{history.replaceState(null,"",p.u)}catch(e){}
   const f=window.fetch.bind(window);
   window.fetch=(u,o)=>u==="data.json"?data.then(t=>new Response(t)):f(u,o);
   document.title=p.t;
-  document.head.insertAdjacentHTML("beforeend",p.f);
   if(p.i){document.querySelector('link[rel="icon"]').href=p.i;const a=document.createElement("link");a.rel="apple-touch-icon";a.href=p.i;document.head.append(a)}
   const s=document.createElement("style");s.textContent=p.c;document.head.append(s);$("s0").remove();
   document.body.innerHTML=p.b;
   const j=document.createElement("script");j.src=URL.createObjectURL(new Blob([p.j],{type:"text/javascript;charset=utf-8"}));document.body.append(j);
+  get(F,"force-cache").then(b=>dec(key,b)).then(b=>new FontFace("Inter",b,{weight:"400 800",unicodeRange:"U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"}).load()).then(x=>document.fonts.add(x)).catch(()=>{});
 })();
 </script>
 </body>
