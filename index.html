@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qHVhPqwJLV+BblkXlf4Bdp8KhJ9nZQhKZ3GmC2iouHA=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qfm3LTH98S0mvMTN5kY8WjZWYsmyjqZiVhCCIg4uHwI=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agenda</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -23,24 +23,41 @@
 <noscript>Active JavaScript pour ouvrir cette page.</noscript>
 <script>
 (async()=>{
-  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="px+BxaJUq67GVs1Swoj54rHTYqpSA5GOgHk3bI4R+egTSV5/weOqPwA7nWHXZAy0vsBInpJkhSH8JiU9P2wUlkMe",F="f.bin?1603dae3";
+  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="gA+yNeaiRpRk3lGLeKcGGCvKiSC7Oetb1l2+irUWXc2vSoyY7UaecCRkc0h46JfXMAg72/Q8klCycFKjf0A1Q+Jz",F="f.bin?1603dae3";
   const h=(location.hash.match(/^#([0-9A-Za-z]+)/)||[])[1]||"",c=/^[2-9a-hjkmnp-z]{12}$/i.test(h)?h.toLowerCase():"";
   let k=/^[1-9A-HJ-NP-Za-km-z]{22}$/.test(h)?h:"";
   if(!k)try{k=localStorage.getItem(K)}catch(e){}
   if(!k&&!c)return say("Lien incomplet. Demande le lien entier à la personne qui te l'a envoyé.");
   const S=window.crypto&&crypto.subtle,T=new TextEncoder();
   if(!S)return say("Ce navigateur ne peut pas ouvrir cette page. Essaie avec un navigateur à jour.");
-  let old=!window.DecompressionStream;try{new RegExp("(?<=a)b")}catch(e){old=true}
-  if(old)return say("Ton navigateur est trop ancien pour cette page. Mets-le à jour (sur iPhone : iOS 16.4 ou plus récent) ou ouvre le lien sur un autre appareil.");
   const get=async(n,c)=>{const r=await fetch(n,{cache:c});if(!r.ok)throw Error("net");return new Uint8Array(await r.arrayBuffer())};
   const dec=(y,b)=>S.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},y,b.subarray(12));
-  const text=async b=>{const u=new Uint8Array(b);return u[0]===31&&u[1]===139?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(u)};
+  const inf=u=>{
+    const n=u.length,o=new Uint8Array((u[n-4]|u[n-3]<<8|u[n-2]<<16|u[n-1]<<24)>>>0),R=(v,k)=>Array(k).fill(v);
+    const L=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],X=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    const D=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],O=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+    let p=10,b=0,c=0,w=0,end=0;
+    if(u[3])throw Error("gzip");
+    const bits=k=>{while(c<k){if(p>=n)throw Error("gzip");b|=u[p++]<<c;c+=8}const v=b&(1<<k)-1;b>>>=k;c-=k;return v};
+    const tab=l=>{const q=R(0,16),y=[],f=[0,0];l.forEach(x=>{q[x]++});q[0]=0;for(let i=1;i<15;i++)f[i+1]=f[i]+q[i];l.forEach((x,i)=>{if(x)y[f[x]++]=i});return {q,y}};
+    const sym=t=>{let k=0,f=0,x=0;for(let i=1;i<16;i++){k|=bits(1);const m=t.q[i];if(k-m<f)return t.y[x+k-f];x+=m;f=(f+m)<<1;k<<=1}throw Error("gzip")};
+    while(!end){
+      end=bits(1);const t=bits(2);let a,d;
+      if(!t){b=c=0;const k=u[p]|u[p+1]<<8;p+=4;o.set(u.subarray(p,p+k),w);p+=k;w+=k;continue}
+      if(t===1){a=tab(R(8,144).concat(R(9,112),R(7,24),R(8,8)));d=tab(R(5,30))}
+      else{const x=bits(5)+257,y=bits(5)+1,m=bits(4)+4,z=R(0,19),l=[];for(let i=0;i<m;i++)z[O[i]]=bits(3);const h=tab(z);
+        while(l.length<x+y){const s=sym(h);if(s<16)l.push(s);else{const v=s===16?l[l.length-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--)l.push(v)}}
+        a=tab(l.slice(0,x));d=tab(l.slice(x))}
+      for(;;){const s=sym(a);if(s<256)o[w++]=s;else if(s===256)break;else{const k=L[s-257]+bits(X[s-257]),g=sym(d),e=D[g]+bits(g<4?0:(g>>1)-1);for(let i=0;i<k;i++,w++)o[w]=o[w-e]}}
+    }
+    return o};
+  const text=async b=>{const u=new Uint8Array(b);return u[0]!==31||u[1]!==139?new TextDecoder().decode(u):window.DecompressionStream?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(inf(u))};
   const open=async(y,b)=>text(await dec(y,b));
   const unlock=async()=>{
     const z=Uint8Array.from(atob(Z),x=>x.charCodeAt(0)),m=await S.importKey("raw",T.encode(c),"PBKDF2",false,["deriveKey"]);
     return open(await S.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:z.subarray(0,16),iterations:600000},m,{name:"AES-GCM",length:256},false,["decrypt"]),z.subarray(16));
   };
-  const bad=()=>{try{localStorage.removeItem(K)}catch(x){}say("Ce lien n'est plus valable. Demande le nouveau lien à la personne qui te l'a envoyé.")};
+  const bad=()=>say("Ce lien n'est plus valable. Demande le nouveau lien à la personne qui te l'a envoyé.");
   const dl=get("d.bin","no-store"),pl=get("p.bin","no-cache");dl.catch(()=>{});pl.catch(()=>{});
   const slow=!k;
   if(slow){const w=setTimeout(say,700,"Ouverture…");try{k=await unlock()}catch(e){return bad()}finally{clearTimeout(w)}}
