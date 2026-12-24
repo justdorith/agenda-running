@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PS2s0WHDWCknJ76mJ8PmRUc6t+nnNjHzzsN9mVyXfCg=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://agenda-running-notifs.justdorith.workers.dev; worker-src 'self'; manifest-src https://agenda-running-notifs.justdorith.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5Xyf4ajFwe9dG1VLUrG0/dJaxWbbCwXjHa83z3N8Hqo=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://agenda-running-notifs.justdorith.workers.dev; worker-src 'self'; manifest-src https://agenda-running-notifs.justdorith.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agenda</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -23,7 +23,7 @@
 <noscript>Active JavaScript pour ouvrir cette page.</noscript>
 <script>
 (async()=>{
-  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="+h8CBboai7V564CvQPXTsjaX+k6dbrwTAGszrOP7fC7E3EXDCpBjDhFDV4QPw1Ip+nKJnl8DTPIK3krI81YFEEK9",F="f.bin?1603dae3";
+  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="fGRXUSPV0B4Gy0c4nhk/uP9qIU6WFEbQpSlKMoRElugIXIRx8JQKM0zWqlQYfYD+3Ts3h/+vsf6T/rmoeE8BXPYf",F="f.bin?1603dae3";
   const h=(location.hash.match(/^#([0-9A-Za-z]+)/)||[])[1]||"",c=/^[2-9a-hjkmnp-z]{12}$/i.test(h)?h.toLowerCase():"";
   let k=/^[1-9A-HJ-NP-Za-km-z]{22}$/.test(h)?h:"";
   if(!k)try{k=localStorage.getItem(K)}catch(e){}
@@ -63,7 +63,7 @@
     return open(await S.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:z.subarray(0,16),iterations:600000},m,{name:"AES-GCM",length:256},false,["decrypt"]),z.subarray(16));
   };
   const bad=()=>say("Ce lien n'est plus valable. Demande le nouveau lien à la personne qui te l'a envoyé.");
-  const dl=get("d.bin","no-store"),pl=get("p.bin","no-cache");dl.catch(()=>{});pl.catch(()=>{});
+  const dl=get("d.bin"+location.search,"no-store"),pl=get("p.bin","no-cache");dl.catch(()=>{});pl.catch(()=>{});
   const slow=!k;
   if(slow){const w=setTimeout(say,700,"Ouverture…");try{k=await unlock()}catch(e){return bad()}finally{clearTimeout(w)}}
   let raw,p,key,buf;
@@ -74,6 +74,7 @@
   try{p=JSON.parse(await text(buf))}catch(e){return say("La page n'a pas pu s'afficher. Recharge-la dans quelques minutes.")}
   const data=dl.then(b=>open(key,b));data.catch(()=>{});
   try{localStorage.setItem(K,k)}catch(e){}
+  window.u0=location.search;
   try{history.replaceState(null,"",p.u)}catch(e){}
   const f=window.fetch.bind(window);
   window.fetch=(u,o)=>u==="data.json"?data.then(t=>new Response(t)):f(u,o);
