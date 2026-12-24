@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PS2s0WHDWCknJ76mJ8PmRUc6t+nnNjHzzsN9mVyXfCg=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://agenda-running-notifs.justdorith.workers.dev; worker-src 'self'; manifest-src https://agenda-running-notifs.justdorith.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qfm3LTH98S0mvMTN5kY8WjZWYsmyjqZiVhCCIg4uHwI=' blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Agenda</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -23,16 +23,11 @@
 <noscript>Active JavaScript pour ouvrir cette page.</noscript>
 <script>
 (async()=>{
-  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="+h8CBboai7V564CvQPXTsjaX+k6dbrwTAGszrOP7fC7E3EXDCpBjDhFDV4QPw1Ip+nKJnl8DTPIK3krI81YFEEK9",F="f.bin?1603dae3";
+  const $=i=>document.getElementById(i),say=t=>{$("m").textContent=t},K="agenda-k",Z="gA+yNeaiRpRk3lGLeKcGGCvKiSC7Oetb1l2+irUWXc2vSoyY7UaecCRkc0h46JfXMAg72/Q8klCycFKjf0A1Q+Jz",F="f.bin?1603dae3";
   const h=(location.hash.match(/^#([0-9A-Za-z]+)/)||[])[1]||"",c=/^[2-9a-hjkmnp-z]{12}$/i.test(h)?h.toLowerCase():"";
   let k=/^[1-9A-HJ-NP-Za-km-z]{22}$/.test(h)?h:"";
   if(!k)try{k=localStorage.getItem(K)}catch(e){}
-  if(!k&&!c){
-    say("Lien incomplet. Demande le lien entier à la personne qui te l'a envoyé.");
-    if(navigator.standalone){const i=document.createElement("input");i.placeholder="Ou colle-le ici";i.style.cssText="font:inherit;box-sizing:border-box;width:100%;margin-top:16px;padding:11px 14px;border:1px solid;border-radius:14px;background:none;color:inherit";
-      i.oninput=()=>{const m=/#([0-9A-Za-z]{12,22})\s*$/.exec(i.value);if(m){location.hash=m[1];location.reload()}};$("m").append(i)}
-    return;
-  }
+  if(!k&&!c)return say("Lien incomplet. Demande le lien entier à la personne qui te l'a envoyé.");
   const S=window.crypto&&crypto.subtle,T=new TextEncoder();
   if(!S)return say("Ce navigateur ne peut pas ouvrir cette page. Essaie avec un navigateur à jour.");
   const get=async(n,c)=>{const r=await fetch(n,{cache:c});if(!r.ok)throw Error("net");return new Uint8Array(await r.arrayBuffer())};
