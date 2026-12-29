@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fhkXNrBVqT60BlK2l+VYRixarBwze6pM4CqxSxX6ofs='; style-src 'sha256-qWUfkhbDsHYKRCOdmlNiBhIQ4dt5tL617CMXSrv7ttM='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Nouvelle adresse</title>
+<style>html{color-scheme:light dark;background:#F4F4F1;color:#3B404B}@media (prefers-color-scheme:dark){html{background:#0B0D11;color:#C5CBD6}}p{font:17px/1.55 system-ui,-apple-system,sans-serif;max-width:32ch;margin:34vh auto 0;padding:0 20px;text-align:center}a{display:inline-block;margin-top:14px;padding:13px 22px;border-radius:999px;background:#D93A13;color:#fff;font-weight:650;text-decoration:none}</style>
+</head>
+<body>
+<p>Cette page a changé d’adresse.<br><a id="a" href="https://prepa-10km.justdorith.workers.dev/">Ouvrir la nouvelle page</a></p>
+<script>
+(()=>{
+  const N="https://prepa-10km.justdorith.workers.dev/",A="0123456789ABCDEFGHJKMNPQRSTVWXYZ",J=[];
+  for(let s=1;s<13;s++)for(const j of s<2?[1,2,3,5,6]:[1,2,4,5])J.push("s"+s+"j"+j);
+  let u=N+(/^#(s\d{1,2}j\d|programme|allures|tableau)$/.test(location.hash)?location.hash:"");
+  try{
+    const l=JSON.parse(localStorage.getItem("prepa10k-v2")),v=Number(l.vma),f=J.map(i=>l.fait&&l.fait[i]===true?1:0).join("");
+    if(v>=7&&v<=25||f.includes("1")){
+      const t=(Math.round((v>=7&&v<=25?v:0)*100).toString(2).padStart(12,"0")+f+"0000").match(/.{5}/g).map(x=>A[parseInt(x,2)]).join("");
+      let n=7;for(const c of t)n=(n*33+A.indexOf(c))%1024;
+      const code=t+A[n>>5]+A[n&31];
+      if(localStorage.getItem("prepa10k-parti")!==code){localStorage.setItem("prepa10k-parti",code);u=N+"#code-"+code}
+    }
+  }catch(e){}
+  document.getElementById("a").href=u;
+  const va=()=>location.replace(u),L=[];
+  if(navigator.serviceWorker)L.push(navigator.serviceWorker.getRegistration().then(r=>r&&r.scope.endsWith("/prepa-10km/")&&r.unregister()));
+  if(window.caches)L.push(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("prepa10k-")).map(n=>caches.delete(n)))));
+  setTimeout(va,1500);Promise.all(L.map(p=>p.catch(()=>{}))).then(va);
+})();
+</script>
+</body>
+</html>
